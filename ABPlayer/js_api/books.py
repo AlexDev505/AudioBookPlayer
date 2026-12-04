@@ -470,9 +470,12 @@ class BooksApi(JSApi):
                 return self.error(BookNotFound(bid=bid))
 
         try:
-            resp = requests.head(book.items[0].file_url)
-            if resp.status_code == 410:
+            if not book.items[0].file_url:
                 self.fix_items(bid)
+            else:
+                resp = requests.head(book.items[0].file_url)
+                if resp.status_code == 410:
+                    self.fix_items(bid)
         except requests.exceptions.ConnectionError:
             return self.error(ConnectionFailedError())
 
